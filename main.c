@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
+#include <time.h>
 
 #define ROWS 20
 #define COLUMNS 80
@@ -66,68 +67,58 @@ void printBoard(board b){
     }
 }
 
-void drawOnBoard(board b, int figType,int qty){
-    bool drew = false;
 
-    if(qty > 0){
-        while(qty > 0){
 
-             int i = rand() % ROWS - 1, j = rand() % COLUMNS - 1;
+void drawOnBoard(board b, int figType){
+    int row, column;
     
-            switch(figType){
-                case 1:
-                    if(b[i][j] == ' '){
-                        b[i][j] = asterisk;
-                        drew = true;
-                    }else drawOnBoard(b,1,qty);
-                case 2:
-                    if(b[i][j] == ' ' && b[i-1][j-1] == ' ' && b[i+1][j+1] == ' ' && b[i+1][j-1] == ' ' && b[i-1][j+1] == ' ' ){
-                        //gemini idea: use one for and do memcpy for each row, using just one for
-                        //do the for go trought the starting row 3 times
-                        //it just copies the whole line to paste it, dont iterate throught the colums
-                        for(int p = 0;p < 3;p++){
-                            memcpy(&b[i + p][j],&plus[p][0],3 * sizeof(char));
-                        }
-                        drew = true;
-                }else drew = false;
-
-                case 3:
-                    if(b[i][j] == ' ' && b[i-1][j-1] == ' ' && b[i+1][j+1] == ' ' && b[i+1][j-1] == ' ' && b[i-1][j+1] == ' ' ){
-                        for(int q = 0;q < 3;q++){
-                            memcpy(&b[i + q][j],&x[q][0], 3 * sizeof(char));
-                        }
-                    drew = true;
-
-            }else drew = false;
-            if(drew) qty--;
+    
+    switch(figType){
+        case 1:
+            row = rand() % 18 + 1, column = rand() % 78 + 1;
+            if(b[row][column] == ' '){
+                b[row][column] = asterisk;
+                
             }
-        }
-    }else if(qty <= 0){
+            break;
+        case 2:
+            row = rand() % 16 + 1, column = rand() % 76 + 1;
+            if(b[row][column] == ' ' && b[row][column-1] == ' ' && b[row][column+1] == ' ' && b[row+1][column] == ' ' && b[row-1][column] == ' ' ){
+                
+                for(int i = 0;i < 3;i++){
+                    for(int j = 0;j < 3;j++){
+                        if(plus[i][j] != ' ')b[i+row-1][j+column-1] = plus[i][j];
+                    }
+                }
+                
+            }
+            break;
 
+        case 3:
+            row = rand() % 16 + 1, column = rand() % 76 + 1;
+            if(b[row][column] == ' ' && b[row-1][column-1] == ' ' && b[row+1][column+1] == ' ' && b[row+1][column-1] == ' ' && b[row-1][column+1] == ' ' ){
+                for(int i = 0;i < 3;i++){
+                    for(int j = 0;j < 3;j++){
+                        if(x[i][j] != ' ')b[i+row-1][j+column-1] = x[i][j];
+                    }
+                }
+                
+            }
+            break;
+        case 4:
+            int randomFigure = (rand() % 3) + 1;
+            //printf("%d\n",randomFigure);
+            drawOnBoard(b,randomFigure);
+            
+            break;
+        default:
+            printf("Not a valid option");
+            break;
+    
     }
+
+}
    
-}
-
-void menu(){
-    int option,qty;
-    printf("=====PROGRAMA GERADOR DE OBRA DE ARTE=====\n");
-    printf("Escolha o tipo de figura que deseja desenhar!\n");
-    printf("1 - asterisco simples.\n");
-    printf("2 - simbolo de soma com asteriscos.\n");
-    printf("3 - letra X com asteriscos.\n");
-    printf("4 - figuras aleatorias.\n");
-    printf("5 - L com asteriscos\n");
-    printf("Opção de desenho desejada");
-    scanf("%d",&option);
-    printf("Digite o numero de figuras desejadas\n");
-    scanf("%d",&qty);
-
-
-
-
-
-}
-
 void freeBoard(board b){
 
     if(b == NULL) return;
@@ -137,15 +128,53 @@ void freeBoard(board b){
     free(b);
 }
 
+void menu(){
+    board b = createBoard();
+    int option,qty, again,count = 0;
+    //has to be here the time
+    srand(time(NULL));
+    printf("=====PROGRAMA GERADOR DE OBRA DE ARTE=====\n");
+    printf("Escolha o tipo de figura que deseja desenhar!\n");
+    printf("1 - asterisco simples.\n");
+    printf("2 - simbolo de soma com asteriscos.\n");
+    printf("3 - letra X com asteriscos.\n");
+    printf("4 - figuras aleatorias.\n");
+    printf("5 - L com asteriscos\n");
+    printf("Opção de desenho desejada: ");
+    scanf("%d",&option);
+    printf("Digite o numero de figuras desejadas: ");
+    scanf("%d",&qty);
+    if(qty > 100)printf("Maximo de imagens: 100, exibindo 100 imagens\n");qty = 100;
+    for(int i = 0;i < qty;i++){
+        drawOnBoard(b,option);
+    }
+    printBoard(b);
+
+    
+    do{
+        b = createBoard();
+        printf("Deseja um novo quadro? \n");
+        scanf("%d",&again);
+        for(int i = 0;i < qty;i++){
+            drawOnBoard(b,option);
+        }
+        printBoard(b);
+
+    } while (again == 1);
+    
+    
+    freeBoard(b);
+
+
+}
+
+
 
 
 
 int main(){
 
-    board b = createBoard();
+    menu();
     
-    drawOnBoard(b,1,5);
-    printBoard(b);
-    freeBoard(b);
     return 0;
 }
